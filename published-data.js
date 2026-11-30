@@ -1121,5 +1121,39 @@ window.g129PublishedData = [
     "marketNote": "Referencia directa de Mercado Libre proporcionada por Giallombeta. Precio publicado a relevar.",
     "location": "Exterior",
     "included": true
+  },
+  {
+    "saleStatus": "available",
+    "salePrice": "",
+    "saleCurrency": "ARS",
+    "buyerName": "",
+    "buyerPhone": "",
+    "saleNotes": "",
+    "id": "notebook-compaq-2016",
+    "name": "Notebook Compaq para repuesto",
+    "product": "Notebook Compaq para repuesto",
+    "brand": "Compaq",
+    "model": "Notebook para repuesto",
+    "year": "2016",
+    "km": "",
+    "quantity": 1,
+    "color": "",
+    "condition": "Usado",
+    "description": "Cantidad disponible: 1. Procesador Intel Core i3-6100U, Windows 10 Home y disco rígido de 1 TB. Publicación usada para repuesto; estado funcional a verificar. Ubicación informada: Oficina Administración.",
+    "proposed": "50000",
+    "proposedCurrency": "ARS",
+    "market": "149400",
+    "marketCurrency": "ARS",
+    "marketRef": "https://www.mercadolibre.com.ar/notebook-compaq-para-repuesto/up/MLAU3733996972?pdp_filters=item_id%3AMLA2783115486",
+    "comparables": [
+      {
+        "url": "https://www.mercadolibre.com.ar/notebook-compaq-para-repuesto/up/MLAU3733996972?pdp_filters=item_id%3AMLA2783115486",
+        "title": "Notebook Compaq para repuesto",
+        "price": "Ar$149.400"
+      }
+    ],
+    "marketNote": "Precio publicado en la referencia suministrada: Ar$149.400.",
+    "createdAt": 1796054270325,
+    "image": ""
   }
 ];
