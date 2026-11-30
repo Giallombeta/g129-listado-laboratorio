@@ -1135,16 +1135,16 @@ window.g129PublishedData = [
     "brand": "Compaq",
     "model": "Notebook para repuesto",
     "year": "2016",
-    "km": "",
     "quantity": 1,
-    "color": "",
     "condition": "Usado",
     "description": "Cantidad disponible: 1. Procesador Intel Core i3-6100U, Windows 10 Home y disco rígido de 1 TB. Publicación usada para repuesto; estado funcional a verificar. Ubicación informada: Oficina Administración.",
-    "proposed": "50000",
-    "proposedCurrency": "ARS",
     "market": "149400",
     "marketCurrency": "ARS",
+    "proposed": "50000",
+    "proposedCurrency": "ARS",
     "marketRef": "https://www.mercadolibre.com.ar/notebook-compaq-para-repuesto/up/MLAU3733996972?pdp_filters=item_id%3AMLA2783115486",
+    "image": "https://http2.mlstatic.com/D_Q_NP_2X_941644-MLA104795980385_012026-E.webp",
+    "marketNote": "Precio publicado en la referencia suministrada: Ar$149.400.",
     "comparables": [
       {
         "url": "https://www.mercadolibre.com.ar/notebook-compaq-para-repuesto/up/MLAU3733996972?pdp_filters=item_id%3AMLA2783115486",
@@ -1152,8 +1152,7 @@ window.g129PublishedData = [
         "price": "Ar$149.400"
       }
     ],
-    "marketNote": "Precio publicado en la referencia suministrada: Ar$149.400.",
-    "createdAt": 1796054270325,
-    "image": ""
+    "location": "Oficina Administración",
+    "included": true
   }
 ];
