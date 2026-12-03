@@ -71,7 +71,7 @@
   <script src="published-data.js?v=20261202b"></script>
   <script>const queryParams=new URLSearchParams(location.search);const readOnly=queryParams.has('readonly');const isPublic=location.hostname.endsWith('github.io')||readOnly;if(isPublic)document.body.classList.add('public-view');if(readOnly)document.body.classList.add('readonly-view');</script>
   <script>if(!localStorage.getItem('g129-listado-bienes-v1')&&window.g129PublishedData){localStorage.setItem('g129-listado-bienes-v1',JSON.stringify(window.g129PublishedData))}</script>
-  <script>const syncEndpoint='https://g129.app.n8n.cloud/webhook/g129-listado-sync-live-20261202';</script>
+  <script>const syncBucket='5Kc88tQnKJuo8VXsRH7HTM';const syncKey='g129-listado-bienes-v1';const syncEndpoint=`https://kvdb.io/${syncBucket}/${syncKey}`;</script>
   <script>
     const initial=[{id:'kymco-like-250-2016',name:'Kymco Like 125 cc',product:'Kymco Like 125 cc',brand:'Kymco',model:'Like 125',year:'2016',km:'10.000',quantity:1,color:'',condition:'Usado',description:'Cantidad disponible: 1. Scooter Kymco Like 125 cc, 10.000 km informados. Estado general, titularidad y accesorios pendientes de completar.',proposed:'',proposedCurrency:'ARS',market:'2100000',marketCurrency:'ARS',marketRef:'https://moto.mercadolibre.com.ar/MLA-3896805976-scooter-kymco-like-125-_JM',comparables:[{url:'https://moto.mercadolibre.com.ar/MLA-3896805976-scooter-kymco-like-125-_JM',price:'Ar$2.500.000'},{url:'https://moto.mercadolibre.com.ar/MLA-2001735551-kymco-like-125-edicion-gulf-_JM',price:'Ar$1.700.000'}],image:'https://http2.mlstatic.com/D_NQ_NP_741377-MLA118987337684_112026-O.webp',createdAt:1,marketNote:'Promedio de 2 avisos del mismo modelo y año: Ar$2.500.000 (2016, 31.700 km) y Ar$1.700.000 (2016, 35.000 km). Media: Ar$2.100.000. Ambos tienen mucho más kilometraje que el informado (10.000 km).'}];
     const marketRefs={plastic:'https://listado.mercadolibre.com.ar/muebles-hogar-estanterias/usado/usados/_MATERIAL_2748302',meeting:'https://listado.mercadolibre.com.ar/industrias-oficinas/equipamiento-oficinas/mesas-sillas-escritorios/mesas-reunion/usado/mesa-reunion-oficina-usadas',desk:'https://listado.mercadolibre.com.ar/escritorio-para-oficina-usado',kitchen:'https://listado.mercadolibre.com.ar/mesas-cocina-y-comedor-usadas',chairs:'https://listado.mercadolibre.com.ar/silla-de-oficina-usadas',sofa:'https://listado.mercadolibre.com.ar/sillon-3-cuerpos-usado',high:'https://listado.mercadolibre.com.ar/biblioteca-de-oficina-usados',low:'https://listado.mercadolibre.com.ar/biblioteca-de-oficina-usados',rack:'https://listado.mercadolibre.com.ar/perchero-de-cano-usado',grill:'https://www.mercadolibre.com.ar/parrilla-a-gas-acero-inoxidable-anafe-tapa-horno-5-qemadores-gas-envasado/p/MLA2056387329',tv:'https://listado.mercadolibre.com.ar/televisor-philips-28-pulgadas',moto:'https://motos.mercadolibre.com.ar/electrico/2019/_ITEM%2ACONDITION_2230581_noindex_true',compaq:'https://www.mercadolibre.com.ar/notebook-compaq-para-repuesto/up/MLAU3733996972?pdp_filters=item_id%3AMLA2783115486'};
@@ -133,28 +133,21 @@
   </script>
   <script>
     function remoteItem(item){const copy={...item};if(String(copy.image||'').startsWith('data:'))copy.image='';return copy}
-    async function remoteRequest(payload){const response=await fetch(syncEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store'});if(!response.ok)throw new Error(`n8n respondió ${response.status}`);return response.json()}
-    async function remoteLoad(){const response=await remoteRequest({action:'get'});return Array.isArray(response.data)?response.data:null}
-    async function remoteSave(data){const response=await remoteRequest({action:'save',data:data.map(remoteItem)});if(!response.ok)throw new Error('n8n rechazó el guardado compartido')}
+    async function remoteLoad(){const response=await fetch(`${syncEndpoint}?t=${Date.now()}`,{cache:'no-store'});if(response.status===404)return null;if(!response.ok)throw new Error(`KVdb respondió ${response.status}`);const data=await response.json();return Array.isArray(data)?data:null}
+    async function remoteSave(data){const response=await fetch(syncEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data.map(remoteItem)),cache:'no-store'});if(!response.ok)throw new Error(`KVdb respondió ${response.status}`)}
     function syncStatus(text,kind=''){let node=document.getElementById('syncStatus');if(!node){node=document.createElement('span');node.id='syncStatus';node.className='sync-status';document.getElementById('syncBtn').after(node)}node.textContent=text;node.className=`sync-status ${kind}`}
     const localPersist=persist;persist=async function(){localPersist();if(!isPublic)return;try{syncStatus('Guardando…');await remoteSave(items);syncStatus('Sincronizado','ok')}catch(error){console.error(error);syncStatus('Sin conexión','error')}};
     let remoteSyncInFlight=false;
     async function startRemote(){
-      // La vista de clientes debe mostrar exclusivamente la publicación verificada.
-      // No consulta el webhook de administración: si n8n está caído, no debe
-      // generar errores 500 ni reemplazar los datos publicados por datos locales.
-      if(readOnly){syncStatus('Publicación verificada','ok');return}
-      if(!isPublic||remoteSyncInFlight)return;remoteSyncInFlight=true;try{syncStatus('Actualizando…');const remote=await remoteLoad();if(remote&&remote.length){items=remote;localStorage.setItem(key,JSON.stringify(items));render();syncStatus('Sincronizado','ok')}else{await remoteSave(items);syncStatus('Sincronizado','ok')}}catch(error){console.error(error);syncStatus('Sin conexión','error')}finally{remoteSyncInFlight=false}}
+      if(!isPublic||remoteSyncInFlight)return;remoteSyncInFlight=true;try{syncStatus('Actualizando…');const remote=await remoteLoad();if(remote&&remote.length){items=remote;localStorage.setItem(key,JSON.stringify(items));render();syncStatus('Sincronizado','ok')}else if(!readOnly){await remoteSave(items);syncStatus('Sincronizado','ok')}else{syncStatus('Publicación verificada','ok')}}catch(error){console.error(error);syncStatus(readOnly?'Publicación verificada':'Sin conexión',readOnly?'ok':'error')}finally{remoteSyncInFlight=false}}
     document.getElementById('syncBtn').onclick=async()=>{await startRemote();render()};
     startRemote();
     if(isPublic){
       // La vista de clientes es de solo lectura y usa published-data.js.
       // La publicación se actualiza desde la vista administrativa.
-      if(!readOnly){
-        setInterval(startRemote,10000);
-        window.addEventListener('focus',startRemote);
-        document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')startRemote()});
-      }
+      setInterval(startRemote,10000);
+      window.addEventListener('focus',startRemote);
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')startRemote()});
     }
   </script>
 </body>
