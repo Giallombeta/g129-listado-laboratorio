@@ -139,15 +139,22 @@
     function syncStatus(text,kind=''){let node=document.getElementById('syncStatus');if(!node){node=document.createElement('span');node.id='syncStatus';node.className='sync-status';document.getElementById('syncBtn').after(node)}node.textContent=text;node.className=`sync-status ${kind}`}
     const localPersist=persist;persist=async function(){localPersist();if(!isPublic)return;try{syncStatus('Guardando…');await remoteSave(items);syncStatus('Sincronizado','ok')}catch(error){console.error(error);syncStatus('Sin conexión','error')}};
     let remoteSyncInFlight=false;
-    async function startRemote(){if(!isPublic||remoteSyncInFlight)return;remoteSyncInFlight=true;try{syncStatus('Actualizando…');const remote=await remoteLoad();if(remote&&remote.length){items=remote;localStorage.setItem(key,JSON.stringify(items));render();syncStatus('Sincronizado','ok')}else{await remoteSave(items);syncStatus('Sincronizado','ok')}}catch(error){console.error(error);syncStatus('Modo local','error')}finally{remoteSyncInFlight=false}}
+    async function startRemote(){
+      // La vista de clientes debe mostrar exclusivamente la publicación verificada.
+      // No consulta el webhook de administración: si n8n está caído, no debe
+      // generar errores 500 ni reemplazar los datos publicados por datos locales.
+      if(readOnly){syncStatus('Publicación verificada','ok');return}
+      if(!isPublic||remoteSyncInFlight)return;remoteSyncInFlight=true;try{syncStatus('Actualizando…');const remote=await remoteLoad();if(remote&&remote.length){items=remote;localStorage.setItem(key,JSON.stringify(items));render();syncStatus('Sincronizado','ok')}else{await remoteSave(items);syncStatus('Sincronizado','ok')}}catch(error){console.error(error);syncStatus('Sin conexión','error')}finally{remoteSyncInFlight=false}}
     document.getElementById('syncBtn').onclick=async()=>{await startRemote();render()};
     startRemote();
     if(isPublic){
-      // Las fichas de clientes permanecen abiertas mientras se negocia: consultar
-      // el estado compartido evita que sigan mostrando precios viejos.
-      setInterval(startRemote,10000);
-      window.addEventListener('focus',startRemote);
-      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')startRemote()});
+      // La vista de clientes es de solo lectura y usa published-data.js.
+      // La publicación se actualiza desde la vista administrativa.
+      if(!readOnly){
+        setInterval(startRemote,10000);
+        window.addEventListener('focus',startRemote);
+        document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')startRemote()});
+      }
     }
   </script>
 </body>
